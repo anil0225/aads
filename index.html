@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AADS — Interactive Learning Arcade</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0c4a6e 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 48px 20px;
+    }
+    .container { max-width: 920px; width: 100%; }
+    header { text-align: center; margin-bottom: 40px; }
+    .eyebrow {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.18);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: clamp(2rem, 4vw, 3rem); margin-bottom: 10px; }
+    header p { color: #cbd5e1; font-size: 1.05rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: rgba(15, 23, 42, 0.8);
+      border: 2px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 24px;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #38bdf8;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.35);
+    }
+    .card-emoji { font-size: 2.4rem; }
+    .card-badge {
+      align-self: flex-start;
+      background: rgba(0, 176, 111, 0.2);
+      color: #4ade80;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 3px 10px;
+      border-radius: 99px;
+    }
+    .card h2 { font-size: 1.35rem; }
+    .card p { color: #cbd5e1; font-size: 0.94rem; line-height: 1.5; flex: 1; }
+    .play-cta {
+      margin-top: 8px;
+      display: inline-block;
+      background: linear-gradient(180deg, #16cf88 0%, #00b06f 100%);
+      color: #fff;
+      font-weight: 800;
+      text-align: center;
+      padding: 10px 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 0 #008252;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <span class="eyebrow">Interactive Learning Apps</span>
+      <h1>AADS Learning Arcade</h1>
+      <p>3D games and interactive playgrounds for math, logic, and more.</p>
+    </header>
+    <main class="grid">
+      <a class="card" href="./probability/">
+        <span class="card-emoji">🎲</span>
+        <span class="card-badge">Grade 7 → Honors • 3D Game</span>
+        <h2>ProbBlox Academy</h2>
+        <p>Explore 9 Roblox-style floating 3D islands, run live probability labs, master basics through Permutations, Combinations, Bayes &amp; Binomials, and earn avatar gear &amp; 3D pets.</p>
+        <span class="play-cta">🚀 Launch Probability Game</span>
+      </a>
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>ProbBlox Academy — 3D Probability Adventure</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 3D Canvas Container -->
+  <div id="canvas-container"></div>
+
+  <!-- Welcome / Name Setup Overlay (shown on first visit) -->
+  <div id="welcome-overlay" class="modal-backdrop hidden">
+    <div class="roblox-card welcome-card">
+      <div class="welcome-badge">3D PROBABILITY ADVENTURE</div>
+      <h1 class="game-logo">PROB<span>BLOX</span> ACADEMY</h1>
+      <p class="welcome-subtitle">
+        Explore 9 floating 3D islands, experiment with giant probability machines, master Grade 7 basics through Combinations, Bayes &amp; Honors Probability, and customize your blocky avatar &amp; pets!
+      </p>
+      <div class="welcome-form">
+        <label for="player-name-input">Choose Your Explorer Name</label>
+        <input id="player-name-input" type="text" maxlength="20" placeholder="e.g. StarGamer" autocomplete="off" />
+        <div class="color-picker-row">
+          <span>Pick Avatar Outfit Color:</span>
+          <div id="starter-colors" class="swatch-row"></div>
+        </div>
+        <button id="start-adventure-btn" class="rbx-btn rbx-btn-green rbx-btn-lg">
+          🚀 Start Adventure!
+        </button>
+      </div>
+      <div class="welcome-controls-hint">
+        <span><b>WASD / Arrows</b> Move</span>
+        <span><b>Space</b> Jump</span>
+        <span><b>Drag</b> Rotate Camera</span>
+        <span><b>Click Islands</b> Quick Teleport</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Roblox-Style HUD -->
+  <header id="top-hud" class="hud-bar">
+    <div class="hud-left">
+      <div class="player-pill" id="open-profile-btn" title="View Profile &amp; Scores">
+        <div class="avatar-dot" id="hud-avatar-dot">★</div>
+        <div class="player-meta">
+          <div class="player-name-row">
+            <span id="hud-player-name">Explorer</span>
+            <span class="level-chip" id="hud-level">Lv. 1</span>
+          </div>
+          <div class="xp-bar-wrap">
+            <div class="xp-bar-fill" id="hud-xp-fill" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="currency-pill" title="Probux earned from learning &amp; challenges">
+        <span class="coin-icon">💎</span>
+        <span id="hud-probux">0</span>
+      </div>
+
+      <div class="streak-pill" title="Current Answer Streak">
+        <span>🔥</span>
+        <span id="hud-streak">0</span>
+      </div>
+
+      <div class="stars-pill" title="Total Mastery Stars">
+        <span>⭐</span>
+        <span id="hud-stars">0 / 27</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button id="btn-map" class="rbx-btn rbx-btn-blue rbx-btn-sm" title="Island Map &amp; Teleport">🗺️ Worlds</button>
+      <button id="btn-arena" class="rbx-btn rbx-btn-purple rbx-btn-sm" title="Mixed Arena Challenge">⚡ Sky Arena</button>
+      <button id="btn-shop" class="rbx-btn rbx-btn-gold rbx-btn-sm" title="Customize Avatar &amp; Pets">👑 Wardrobe</button>
+      <button id="btn-scores" class="rbx-btn rbx-btn-teal rbx-btn-sm" title="Progress, Scores &amp; Downloads">📊 Scores</button>
+      <button id="btn-sound" class="rbx-btn rbx-btn-dark rbx-btn-icon" title="Toggle Sound">🔊</button>
+    </div>
+  </header>
+
+  <!-- Current Island Banner & Action Dock -->
+  <div id="island-banner" class="island-banner">
+    <div class="island-grade-tag" id="banner-grade">Grade 7 • Basics</div>
+    <div class="island-title" id="banner-title">1. Chance Meadow</div>
+    <div class="island-stars" id="banner-stars">☆☆☆</div>
+  </div>
+
+  <!-- Contextual Prompt when near an NPC / Machine -->
+  <div id="interact-prompt" class="interact-prompt hidden">
+    <div class="interact-text">
+      <strong id="interact-title">Chance Meadow</strong>
+      <span id="interact-desc">Learn the Probability Scale &amp; spin the Giant Wheel!</span>
+    </div>
+    <div class="interact-actions">
+      <button id="btn-open-lesson" class="rbx-btn rbx-btn-blue">📖 Learn Concept</button>
+      <button id="btn-open-lab" class="rbx-btn rbx-btn-gold">🎡 3D Lab</button>
+      <button id="btn-open-quiz" class="rbx-btn rbx-btn-green">🎯 Play Challenge</button>
+    </div>
+  </div>
+
+  <!-- Live 3D Experiment Lab Drawer (non-blocking side panel so you see the 3D machine!) -->
+  <aside id="lab-drawer" class="lab-drawer hidden">
+    <div class="lab-header">
+      <div>
+        <span class="lab-tag">3D INTERACTIVE LAB</span>
+        <h3 id="lab-title">Giant Spinner Lab</h3>
+      </div>
+      <button id="btn-close-lab" class="close-x">✕</button>
+    </div>
+    <div id="lab-body" class="lab-body"></div>
+    <div class="lab-footer">
+      <button id="btn-lab-to-quiz" class="rbx-btn rbx-btn-green rbx-btn-full">Ready! Start Challenge 🎯</button>
+    </div>
+  </aside>
+
+  <!-- Concept Lesson Modal -->
+  <div id="lesson-modal" class="modal-backdrop hidden">
+    <div class="roblox-card lesson-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="lesson-eyebrow">WORLD 1 • GRADE 7</span>
+          <h2 id="lesson-title">The Probability Scale</h2>
+        </div>
+        <button id="btn-close-lesson" class="close-x">✕</button>
+      </div>
+      <div class="lesson-progress-dots" id="lesson-dots"></div>
+      <div id="lesson-slide-content" class="lesson-slide-content"></div>
+      <div class="lesson-footer">
+        <button id="btn-lesson-prev" class="rbx-btn rbx-btn-dark">← Back</button>
+        <div class="lesson-footer-right">
+          <button id="btn-lesson-try3d" class="rbx-btn rbx-btn-gold">🎡 Try in 3D Lab</button>
+          <button id="btn-lesson-next" class="rbx-btn rbx-btn-green">Next →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Challenge / Quiz Modal -->
+  <div id="quiz-modal" class="modal-backdrop hidden">
+    <div class="roblox-card quiz-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="quiz-eyebrow">CHALLENGE • CHANCE MEADOW</span>
+          <h2 id="quiz-progress-label">Question 1 of 6</h2>
+        </div>
+        <div class="quiz-header-stats">
+          <span class="quiz-pill" id="quiz-score-pill">Score: 0</span>
+          <span class="quiz-pill streak" id="quiz-streak-pill">🔥 0</span>
+          <button id="btn-close-quiz" class="close-x">✕</button>
+        </div>
+      </div>
+      <div class="quiz-bar-wrap">
+        <div id="quiz-bar-fill" class="quiz-bar-fill" style="width: 0%"></div>
+      </div>
+
+      <div id="quiz-visual" class="quiz-visual hidden"></div>
+      <div id="quiz-question-text" class="quiz-question-text"></div>
+      <div id="quiz-input-area" class="quiz-input-area"></div>
+
+      <div id="quiz-hint-box" class="quiz-hint-box hidden"></div>
+      <div id="quiz-feedback-box" class="quiz-feedback-box hidden"></div>
+
+      <div class="quiz-footer">
+        <button id="btn-quiz-hint" class="rbx-btn rbx-btn-gold rbx-btn-sm">💡 Need a Hint?</button>
+        <button id="btn-quiz-next" class="rbx-btn rbx-btn-green hidden">Next Question →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- World Map / Teleport Modal -->
+  <div id="map-modal" class="modal-backdrop hidden">
+    <div class="roblox-card wide-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">PROBABILITY ARCHIPELAGO</span>
+          <h2>Choose Your Island World</h2>
+        </div>
+        <button id="btn-close-map" class="close-x">✕</button>
+      </div>
+      <div class="map-toolbar">
+        <span class="map-hint">Master each island (1★+) to unlock the next bridge — or toggle Explorer Mode to visit any grade anytime!</span>
+        <label class="toggle-switch">
+          <input type="checkbox" id="toggle-explorer-mode" />
+          <span class="toggle-slider"></span>
+          <span class="toggle-label">Explorer Mode (Unlock All)</span>
+        </label>
+      </div>
+      <div id="world-grid" class="world-grid"></div>
+    </div>
+  </div>
+
+  <!-- Avatar Wardrobe & Pet Shop Modal -->
+  <div id="shop-modal" class="modal-backdrop hidden">
+    <div class="roblox-card wide-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">AVATAR CUSTOMIZATION</span>
+          <h2>ProbBlox Wardrobe &amp; Pets</h2>
+        </div>
+        <div class="shop-header-right">
+          <div class="currency-pill"><span>💎</span> <span id="shop-probux">0</span></div>
+          <button id="btn-close-shop" class="close-x">✕</button>
+        </div>
+      </div>
+      <div class="shop-tabs" id="shop-tabs">
+        <button class="shop-tab active" data-cat="outfit">👕 Outfits</button>
+        <button class="shop-tab" data-cat="hat">👑 Hats &amp; Hair</button>
+        <button class="shop-tab" data-cat="accessory">🦋 Wings &amp; Gear</button>
+        <button class="shop-tab" data-cat="pet">🐾 3D Pets</button>
+        <button class="shop-tab" data-cat="trail">✨ Trails</button>
+      </div>
+      <div id="shop-grid" class="shop-grid"></div>
+    </div>
+  </div>
+
+  <!-- Scores, Progress & Local Download/Backup Modal -->
+  <div id="scores-modal" class="modal-backdrop hidden">
+    <div class="roblox-card wide-card">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow">LOCAL PROGRESS &amp; REPORT CARD</span>
+          <h2>Scores, Mastery &amp; Downloads</h2>
+        </div>
+        <button id="btn-close-scores" class="close-x">✕</button>
+      </div>
+
+      <div class="scores-summary-grid" id="scores-summary-grid"></div>
+
+      <div class="export-bar">
+        <div class="export-bar-title">💾 Save &amp; Download Progress (Stored Locally on This Device)</div>
+        <div class="export-buttons">
+          <button id="btn-download-report" class="rbx-btn rbx-btn-green rbx-btn-sm">🏆 Download Report Card (HTML)</button>
+          <button id="btn-download-csv" class="rbx-btn rbx-btn-blue rbx-btn-sm">📄 Download Scores (CSV)</button>
+          <button id="btn-export-json" class="rbx-btn rbx-btn-gold rbx-btn-sm">⬇️ Backup Save (JSON)</button>
+          <label class="rbx-btn rbx-btn-purple rbx-btn-sm file-btn">
+            ⬆️ Restore Backup
+            <input type="file" id="input-import-json" accept=".json,application/json" hidden />
+          </label>
+          <button id="btn-edit-name" class="rbx-btn rbx-btn-dark rbx-btn-sm">✏️ Rename</button>
+          <button id="btn-reset-save" class="rbx-btn rbx-btn-red rbx-btn-sm">🗑️ Reset</button>
+        </div>
+      </div>
+
+      <div class="scores-columns">
+        <div class="scores-panel">
+          <h3>🌍 Island Mastery</h3>
+          <div id="scores-worlds-list" class="scores-worlds-list"></div>
+        </div>
+        <div class="scores-panel">
+          <h3>🏅 Badges &amp; Recent Sessions</h3>
+          <div id="scores-badges" class="badges-wrap"></div>
+          <h4 class="subhead">Recent Score History</h4>
+          <div id="scores-history" class="history-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Controls Helper (Bottom Left) -->
+  <div id="controls-help" class="controls-help">
+    <span><kbd>WASD</kbd> Move</span>
+    <span><kbd>Space</kbd> Jump</span>
+    <span><kbd>Drag</kbd> Camera</span>
+    <span><kbd>E</kbd> Interact</span>
+  </div>
+
+  <!-- Touch Controls for Tablet / Mobile -->
+  <div id="touch-controls" class="touch-controls hidden">
+    <div class="dpad">
+      <button class="dpad-btn up" data-dir="up">▲</button>
+      <button class="dpad-btn left" data-dir="left">◀</button>
+      <button class="dpad-btn down" data-dir="down">▼</button>
+      <button class="dpad-btn right" data-dir="right">▶</button>
+    </div>
+    <button id="touch-jump" class="touch-jump-btn">JUMP</button>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
